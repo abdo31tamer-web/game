@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>خارطة طريق مطور الألعاب (من الصفر للاحتراف)</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+
+    :root {
+      --bg-dark: #09090b; 
+      --card-bg: #18181b;
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --border-color: #27272a;
+      
+      --c-roblox: #00a2ff; /* أزرق روبلوكس */
+      --c-unity: #22c55e; /* أخضر يونيتي */
+      --c-shooter: #ef4444; /* أحمر أكشن */
+      --c-sports: #eab308; /* أصفر رياضة */
+      --c-online: #a855f7; /* بنفسجي أونلاين */
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+
+    body {
+      background-color: var(--bg-dark); color: var(--text-main); line-height: 1.6;
+      background-image: radial-gradient(circle at 50% 0%, rgba(0, 162, 255, 0.05), transparent 40%);
+    }
+
+    .container { width: min(1200px, 95%); margin: auto; }
+
+    header {
+      position: sticky; top: 0; z-index: 1000;
+      background: rgba(9, 9, 11, 0.9); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color); padding: 1rem 0;
+    }
+
+    nav { display: flex; justify-content: center; align-items: center; }
+
+    .logo {
+      font-size: 1.8rem; font-weight: 900;
+      background: linear-gradient(90deg, var(--c-roblox), var(--c-shooter), var(--c-sports));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .hero { text-align: center; padding: 3rem 0 2rem; border-bottom: 1px solid var(--border-color); }
+    .hero h1 { font-size: 2.5rem; margin-bottom: 1rem; color: #fff; }
+    .hero p { font-size: 1.1rem; color: var(--text-muted); max-width: 800px; margin: auto; }
+    
+    .warning-box { background: rgba(34, 197, 94, 0.1); border: 1px solid #22c55e; padding: 15px; border-radius: 8px; margin-top: 20px; display: inline-block; color: #86efac; font-size: 0.95rem;}
+
+    .master-progress {
+      background: var(--card-bg); border: 1px solid var(--border-color);
+      border-radius: 16px; padding: 2rem; margin: 3rem 0; text-align: center;
+    }
+    .master-progress h2 { margin-bottom: 1rem; font-size: 1.8rem; }
+    .bar-bg { width: 100%; height: 25px; background: #000; border-radius: 50px; overflow: hidden; border: 1px solid #333; margin-bottom: 1rem;}
+    .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--c-roblox), var(--c-shooter), var(--c-online)); transition: width 0.8s ease; }
+    .stats { display: flex; justify-content: space-between; color: var(--text-muted); font-weight: bold;}
+
+    .phase-container { margin-bottom: 4rem; }
+    .phase-header { display: flex; align-items: center; gap: 15px; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 2px solid; }
+    .phase-header h2 { font-size: 1.8rem; }
+    .phase-header i { font-size: 2rem; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+    
+    .card {
+      background: var(--card-bg); border: 1px solid var(--border-color);
+      border-radius: 12px; padding: 1.5rem; display: flex; flex-direction: column; transition: 0.3s;
+    }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+    
+    .card-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 1rem; display: flex; align-items: center; gap: 10px; }
+    .card p { color: var(--text-muted); margin-bottom: 1rem; flex-grow: 1; font-size: 0.95rem; }
+    .step-number { background: rgba(255,255,255,0.1); padding: 2px 10px; border-radius: 8px; font-size: 0.9rem; }
+
+    /* صندوق كلمة البحث */
+    .search-box {
+      background: rgba(255, 255, 255, 0.05);
+      border-right: 4px solid;
+      padding: 10px;
+      margin-bottom: 1.5rem;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .search-box span { color: #94a3b8; font-size: 0.8rem; }
+    .search-box b { color: #fff; background: rgba(0,0,0,0.3); padding: 3px 8px; border-radius: 4px; user-select: all; font-family: monospace;}
+
+    .checkbox-wrapper {
+      background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px;
+      display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: bold; transition: 0.2s;
+    }
+    .checkbox-wrapper:hover { background: rgba(255,255,255,0.1); }
+    .checkbox-wrapper input { transform: scale(1.3); cursor: pointer; }
+
+    /* ألوان الأقسام */
+    .c-rob { color: var(--c-roblox); } .b-rob { border-color: var(--c-roblox); } .chk-rob input { accent-color: var(--c-roblox); } .search-rob { border-right-color: var(--c-roblox); }
+    .c-uni { color: var(--c-unity); } .b-uni { border-color: var(--c-unity); } .chk-uni input { accent-color: var(--c-unity); } .search-uni { border-right-color: var(--c-unity); }
+    .c-sho { color: var(--c-shooter); } .b-sho { border-color: var(--c-shooter); } .chk-sho input { accent-color: var(--c-shooter); } .search-sho { border-right-color: var(--c-shooter); }
+    .c-spo { color: var(--c-sports); } .b-spo { border-color: var(--c-sports); } .chk-spo input { accent-color: var(--c-sports); } .search-spo { border-right-color: var(--c-sports); }
+    .c-onl { color: var(--c-online); } .b-onl { border-color: var(--c-online); } .chk-onl input { accent-color: var(--c-online); } .search-onl { border-right-color: var(--c-online); }
+
+    .card.rob:hover { border-color: var(--c-roblox); }
+    .card.uni:hover { border-color: var(--c-unity); }
+    .card.sho:hover { border-color: var(--c-shooter); }
+    .card.spo:hover { border-color: var(--c-sports); }
+    .card.onl:hover { border-color: var(--c-online); }
+
+    footer { text-align: center; padding: 2rem 0; border-top: 1px solid var(--border-color); color: var(--text-muted);}
+    .reset-btn { margin-top: 20px; padding: 8px 16px; background: transparent; color: #ef4444; border: 1px solid #ef4444; border-radius: 8px; cursor: pointer; transition: 0.3s;}
+    .reset-btn:hover { background: #ef4444; color: white;}
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <div class="logo"><i class="fas fa-gamepad"></i> خارطة طريق مطور الألعاب (من الصفر للاحتراف) <br> هذا الموقع هدية من عبدالغفار لمازن</div>
+    </div>
+  </header>
+
+  <section class="hero container">
+    <h1>انسخ، ابحث، اتعلم، واصنع لعبتك!</h1>
+    <p>الموقع ده دليلك خطوة بخطوة. تحت كل مهمة هتلاقي "كلمة سر" (جملة بحث)، خدها نسخ (Copy) واكتبها في يوتيوب عشان تلاقي الشرح اللي محتاجه فوراً.</p>
+    <div class="warning-box">
+      <i class="fab fa-youtube"></i> <b>طريقة الاستخدام:</b> ظلل الكلمة المكتوبة باللون الغامق داخل المربع، انسخها، وابحث بيها في يوتيوب (يفضل تختار الفيديوهات اللي مدتها معقولة وتطبق وراها خطوة بخطوة).
+    </div>
+  </section>
+
+  <div class="container">
+    
+    <div class="master-progress">
+      <h2>مستوى تطورك: <span id="master-percent">0%</span></h2>
+      <div class="bar-bg"><div class="bar-fill" id="master-fill"></div></div>
+      <div class="stats">
+        <span id="master-completed">المهام المنجزة: 0</span>
+        <span id="master-total">الإجمالي: 15 مهمة</span>
+      </div>
+      <button class="reset-btn" onclick="resetAll()">البدء من جديد</button>
+    </div>
+
+    <!-- المرحلة الأولى: روبلوكس -->
+    <div class="phase-container">
+      <div class="phase-header b-rob c-rob">
+        <i class="fas fa-cubes"></i>
+        <h2>المرحلة 1: بناء العوالم (Roblox Studio)</h2>
+      </div>
+      <div class="grid">
+        <div class="card rob">
+          <div class="card-title c-rob"><span class="step-number">1</span> تصميم الخرائط والبيوت</div>
+          <p>تعلم استخدام البرنامج لوضع المجسمات، بناء البيوت، وتصميم خريطة كاملة.</p>
+          <div class="search-box search-rob">
+            <span><i class="fab fa-youtube"></i> اكتب في يوتيوب:</span>
+            <b>شرح تصميم ماب في Roblox Studio للمبتدئين</b>
+          </div>
+          <label class="checkbox-wrapper chk-rob"><input type="checkbox" class="task" data-id="f1"> بنيت أول خريطة وبيت</label>
+        </div>
+        <div class="card rob">
+          <div class="card-title c-rob"><span class="step-number">2</span> لغة Lua (تحريك العالم)</div>
+          <p>تعلم لغة البرمجة الخاصة بروبلوكس عشان تخلي الأبواب تفتح وتعمل فخاخ للمسار.</p>
+          <div class="search-box search-rob">
+            <span><i class="fab fa-youtube"></i> اكتب في يوتيوب:</span>
+            <b>كورس تعلم برمجة Lua في Roblox Studio</b>
+          </div>
+          <label class="checkbox-wrapper chk-rob"><input type="checkbox" class="task" data-id="f2"> أتقنت برمجة الأشياء</label>
+        </div>
+        <div class="card rob">
+          <div class="card-title c-rob"><span class="step-number">3</span> نشر لعبة روبلوكس</div>
+          <p>ازاي ترفع خريطتك وتخلي أصحابك يدخلوا يلعبوا معاك أونلاين.</p>
+          <div class="search-box search-rob">
+            <span><i class="fab fa-youtube"></i> اكتب في يوتيوب:</span>
+            <b>كيفية نشر لعبة في روبلوكس وجعلها عامة</b>
+          </div>
+          <label class="checkbox-wrapper chk-rob"><input type="checkbox" class="task" data-id="f3"> لعبت خريطتي مع أصحابي</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- المرحلة الثانية: يونيتي -->
+    <div class="phase-container">
+      <div class="phase-header b-uni c-uni">
+        <i class="fab fa-unity"></i>
+        <h2>المرحلة 2: محرك المحترفين (Unity & C#)</h2>
+      </div>
+      <div class="grid">
+        <div class="card uni">
+          <div class="card-title c-uni"><span class="step-number">4</span> تعلم برمجة C#</div>
+          <p>هنا بنبدأ في لغة المبرمجين الحقيقيين اللي بتشغل أغلب الألعاب الكبيرة.</p>
+          <div class="search-box search-uni">
+            <span><i class="fab fa-youtube"></i> اكتب في يوتيوب:</span>
+            <b>كورس تعلم لغة C# لمحرك Unity من الصفر</b>
+          </div>
+          <label class="checkbox-wrapper chk-uni"><input type="checkbox" class="task" data-id="f4"> فهمت أساسيات C#</label>
+        </div>
+        <div class="card uni">
+          <div class="card-title c-uni"><span class="step-number">5</span> تحريك شخصية 3D</div>
+          <p>برمجة شخصية ثلاثية الأبعاد عشان تمشي وتلف الكاميرا زي ألعاب الأكشن.</p>
+          <div class="search-box search-uni">
+            <span><i class="fab fa-youtube"></i> اكتب في يوتيوب:</span>
+            <b>شرح حركة اللاعب والكاميرا في Unity 3D</b>
+          </div>
+          <label class="checkbox-wrapper chk-uni"><input type="checkbox" class="task" data-id="f5"> برمجت حركة اللاعب</label>
+        </div>
+        <div class="card uni">
+          <div class="card-title c-uni"><span class="step-number">6</span> تصميم العالم (Terrain)</div>
+          <p>صناعة جبال، أنهار، أشجار، وعشب عشان تعمل جزيرة كبيرة زي ببجي.</p>
+          <div class="search-box search-uni">
+            <span><i class="fab fa-youtube"></i> اكتب في يوتيوب:</span>
+            <b>تصميم بيئة وجبال في Unity Terrain</b>
+          </div>
+          <label class="checkbox-wrapper chk-uni"><input type="checkbox" class="task" data-id="f6"> رسمت جزيرة 3D كاملة</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- المرحلة الثالثة: العاب الاكشن -->
+    <div class="phase-container">
+      <div class="phase-header b-sho c-sho">
+        <i class="fas fa-crosshairs"></i>
+        <h2>المرحلة 3: ميكانيكيات الأكشن (الشوتر)</h2>
+      </div>
+      <div class="grid">
+        <div class="card sho">
+          <div class="card-title c-sho"><span class="step-number">7</span> إطلاق النار (Shooting)</div>
+          <p>برمجة السلاح ليطلق رصاص، وعمل تأثيرات للصوت وشرار الرصاص.</p>
+          <div class="search-box search-sho">
+            <span><i class="fab fa-youtube"></i> اكتب في يوتيوب:</span>
+            <b>شرح إطلاق النار Raycast في Unity</b>
+          </div>
+          <label class="checkbox-wrapper chk-sho"><input type="checkbox" class="task" data-id="f7"> برمجت سلاح بيضرب نار</label>
+        </div>
+        <div class="card sho">
+          <div class="card-title c-sho"><span class="step-number">8</span> نظام الصحة (Health)</div>
+          <p>عمل شريط دم للاعب، ولما يتضرب دمه ينقص.</p>
+          <div class="search-box search-sho">
+            <span><i class="fab fa-youtube"></i> اكتب في يوتيوب:</span>
+            <b>عمل شريط دم Health Bar في Unity</b>
+          </div>
+          <label class="checkbox-wrapper chk-sho"><input type="checkbox" class="task" data-id="f8"> أضفت شريط دم</label>
+        </div>
+        <div class="card sho">
+          <div class="card-title c-sho"><span class="step-number">9</span> أعداء أذكياء (AI Bots)</div>
+          <p>برمجة وحوش أو أعداء يطاردوك في الخريطة ويهاجموك.</p>
+          <div class="search-box search-sho">
+            <span><i class="fab fa-youtube"></i> اكتب في يوتيوب:</span>
+            <b>شرح NavMesh وبرمجة عدو يطاردك Unity</b>
+          </div>
+          <label class="checkbox-wrapper chk-sho"><input type="checkbox" class="task" data-id="f9"> برمجت أعداء بتطاردني</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- المرحلة الرابعة: العاب الرياضة -->
+    <div class="phase-container">
+      <div class="phase-header b-spo c-spo">
+        <i class="far fa-futbol"></i>
+        <h2>المرحلة 4: ميكانيكيات الرياضة (كرة القدم)</h2>
+      </div>
+      <div class="grid">
+        <div class="card spo">
+          <div class="card-title c-spo"><span class="step-number">10</span> فيزياء الكرة</div>
+          <p>برمجة كورة تتأثر بالجاذبية وتنط على الأرض بوزن حقيقي.</p>
+          <div class="search-box search-spo">
+            <span><i class="fab fa-youtube"></i> اكتب في يوتيوب:</span>
+            <b>فيزياء كرة القدم بـ Rigidbody في Unity</b>
+          </div>
+          <label class="checkbox-wrapper chk-spo"><input type="checkbox" class="task" data-id="f10"> ظبطت فيزياء الكورة</label>
+        </div>
+        <div class="card spo">
+          <div class="card-title c-spo"><span class="step-number">11</span> التحكم والشوط</div>
+          <p>برمجة أزرار للباص وللشوط بقوة تعتمد على وقت الضغطة.</p>
+          <div class="search-box search-spo">
+            <span><i class="fab fa-youtube"></i> اكتب في يوتيوب:</span>
+            <b>كيفية ركل الكرة (الشوط) في Unity</b>
+          </div>
+          <label class="checkbox-wrapper chk-spo"><input type="checkbox" class="task" data-id="f11"> برمجت نظام الشوط</label>
+        </div>
+        <div class="card spo">
+          <div class="card-title c-spo"><span class="step-number">12</span> نظام الأهداف (Score)</div>
+          <p>برمجة الشبكة بحيث لما الكورة تدخل يحسب هدف ويزود النتيجة.</p>
+          <div class="search-box search-spo">
+            <span><i class="fab fa-youtube"></i> اكتب في يوتيوب:</span>
+            <b>حساب الأهداف والسكور Score في Unity</b>
+          </div>
+          <label class="checkbox-wrapper chk-spo"><input type="checkbox" class="task" data-id="f12"> برمجت تسجيل الأهداف</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- المرحلة الخامسة: الاونلاين -->
+    <div class="phase-container">
+      <div class="phase-header b-onl c-onl">
+        <i class="fas fa-wifi"></i>
+        <h2>المرحلة 5: الأونلاين (Multiplayer) والموبايل</h2>
+      </div>
+      <div class="grid">
+        <div class="card onl">
+          <div class="card-title c-onl"><span class="step-number">13</span> أزرار الموبايل</div>
+          <p>إضافة جويستيك وأزرار تاتش على الشاشة عشان اللعبة تشتغل عالموبايل.</p>
+          <div class="search-box search-onl">
+            <span><i class="fab fa-youtube"></i> اكتب في يوتيوب:</span>
+            <b>أزرار تحكم الموبايل Touch Controls Unity</b>
+          </div>
+          <label class="checkbox-wrapper chk-onl"><input type="checkbox" class="task" data-id="f13"> ظبطت اللعبة للموبايل</label>
+        </div>
+        <div class="card onl">
+          <div class="card-title c-onl"><span class="step-number">14</span> سيرفر أونلاين</div>
+          <p>استخدام مكتبة عشان تعمل Room تدخل فيها أنت وأصحابك مع بعض.</p>
+          <div class="search-box search-onl">
+            <span><i class="fab fa-youtube"></i> اكتب في يوتيوب:</span>
+            <b>شرح Photon PUN 2 لعمل لعبة أونلاين Unity</b>
+          </div>
+          <label class="checkbox-wrapper chk-onl"><input type="checkbox" class="task" data-id="f14"> ربطت اللعبة بسيرفر أونلاين</label>
+        </div>
+        <div class="card onl">
+          <div class="card-title c-onl"><span class="step-number">15</span> تصدير اللعبة (APK)</div>
+          <p>استخراج اللعبة في ملف عشان تسطبها على موبايلاتكم وتلعبوها!</p>
+          <div class="search-box search-onl">
+            <span><i class="fab fa-youtube"></i> اكتب في يوتيوب:</span>
+            <b>كيفية استخراج لعبة Unity للموبايل APK</b>
+          </div>
+          <label class="checkbox-wrapper chk-onl"><input type="checkbox" class="task" data-id="f15"> طلعت اللعبة APK على الموبايل!</label>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <div class="container">
+      <p>بالتوفيق يا مازن! ابدأ بمشاهدة الفيديوهات وطبق معاهم خطوة بخطوة في البرنامج، ومفيش حاجة صعبة مع التدريب.</p>
+    </div>
+  </footer>
+
+  <script>
+    const tasks = document.querySelectorAll('.task');
+    const fillBar = document.getElementById('master-fill');
+    const percentText = document.getElementById('master-percent');
+    const compText = document.getElementById('master-completed');
+
+    const totalTasks = tasks.length;
+
+    function updateProgress() {
+      let completed = 0;
+      tasks.forEach(t => { if (t.checked) completed++; });
+      const percent = Math.round((completed / totalTasks) * 100);
+      fillBar.style.width = percent + "%";
+      percentText.textContent = percent + "%";
+      compText.textContent = `المهام المنجزة: ${completed}`;
+      percentText.style.color = percent === 100 ? "#a855f7" : "var(--text-main)";
+    }
+
+    function saveState() {
+      tasks.forEach(t => localStorage.setItem("friendGameSearch_" + t.dataset.id, t.checked));
+    }
+
+    function loadState() {
+      tasks.forEach(t => {
+        if (localStorage.getItem("friendGameSearch_" + t.dataset.id) === "true") t.checked = true;
+      });
+      updateProgress();
+    }
+
+    tasks.forEach(t => {
+      t.addEventListener('change', () => { saveState(); updateProgress(); });
+    });
+
+    function resetAll() {
+      if (confirm("هتمسح كل حاجة وتبدأ من الصفر، متأكد؟")) {
+        tasks.forEach(t => { t.checked = false; localStorage.removeItem("friendGameSearch_" + t.dataset.id); });
+        updateProgress();
+      }
+    }
+
+    window.onload = loadState;
+  </script>
+</body>
+</html>
